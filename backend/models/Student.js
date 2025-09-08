@@ -7,11 +7,12 @@ const studentSchema = new mongoose.Schema(
     // Basic Info
     name: { type: String, required: true, trim: true },
     rollNo: { type: String, trim: true },
-    className: { type: String, required: true, trim: true }, // ✅ String now
+    // ✅ String now
     gender: { type: String, enum: ["Male", "Female", "Other"], trim: true },
-    dob: { type: Date },
+    dob: { type: String, trim: true }, // Format: ddmmyy
     phone1: { type: String, trim: true },
     phone2: { type: String, trim: true },
+    className: { type: String, required: true, trim: true },
     // Extended Info
     fatherName: { type: String, trim: true },
     motherName: { type: String, trim: true },

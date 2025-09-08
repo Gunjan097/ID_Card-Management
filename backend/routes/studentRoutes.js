@@ -5,13 +5,13 @@ import {
   getStudentsByClassName,
   getStudentById,
   updateStudent,
-  deleteStudent,
+  deleteStudents,
+  importStudents,
+  exportStudents
 } from "../controllers/studentController.js";
 import { protect } from "../middlewares/authMiddleware.js";
 import { upload } from "../middlewares/uploadMiddleware.js";
 import multer from "multer";
-import { importStudents } from "../controllers/studentController.js";
-import { exportStudents } from "../controllers/studentController.js";
 
 const router = express.Router();
 
@@ -35,7 +35,7 @@ router.get("/:id", protect, getStudentById);
 router.put("/:id", protect, upload.single("photo"), updateStudent);
 
 // Delete student
-router.delete("/:id", protect, deleteStudent);
+router.delete("/", protect, deleteStudents);
 
 //Import student
 

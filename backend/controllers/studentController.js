@@ -169,7 +169,7 @@ export const updateStudent = async (req, res) => {
       _id: req.params.id,
       school: req.user.userId,
     });
-
+    
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
     }
@@ -192,7 +192,7 @@ export const updateStudent = async (req, res) => {
     if (req.file) {
       student.photo = req.file.path; // update photo if new file uploaded
     }
-
+    
     const updatedStudent = await student.save();
     res.json(updatedStudent);
   } catch (error) {
@@ -203,20 +203,29 @@ export const updateStudent = async (req, res) => {
 // @desc    Delete student
 // @route   DELETE /api/students/:id
 // @access  Private (School only)
-export const deleteStudent = async (req, res) => {
+export const deleteStudents = async (req, res) => {
   try {
-    const student = await Student.findOneAndDelete({
-      _id: req.params.id,
-      school: req.user.userId,
-    });
+    let { ids } = req.body;
 
-    if (!student) {
-      return res.status(404).json({ message: "Student not found" });
+    // normalize to array
+    if (!Array.isArray(ids)) {
+      ids = [ids];
     }
 
-    res.json({ message: "Student deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Server Error", error: error.message });
+    if (!ids || ids.length === 0) {
+      return res.status(400).json({ message: "No student IDs provided" });
+    }
+
+    const result = await Student.deleteMany({ _id: { $in: ids } });
+
+    return res.json({
+      message: `${result.deletedCount} student(s) deleted successfully`,
+    });
+  } catch (err) {
+    console.error("Delete error:", err);
+    return res
+      .status(500)
+      .json({ message: "Server error", error: err.message });
   }
 };
 
