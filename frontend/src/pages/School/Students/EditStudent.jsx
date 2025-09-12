@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
-import FormField from "../../components/form/FormField";
+import FormField from "../../../components/form/FormField";
 
 const EditStudent = () => {
   const { id } = useParams(); // student id from URL

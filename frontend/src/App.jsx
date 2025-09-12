@@ -1,10 +1,10 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import SchoolDashboard from "./pages/School/SchoolDashboard";
-import Students from "./pages/School/Students";
-import AddStudent from "./pages/School/AddStudent";
-import EditStudent from "./pages/School/EditStudent";
-import Staff from "./pages/School/Staff";
+import Students from "./pages/School/Students/Students";
+import AddStudent from "./pages/School/Students/AddStudent";
+import EditStudent from "./pages/School/Students/EditStudent";
+import Staff from "./pages/School/Staff/Staff";
 import Orders from "./pages/School/Orders";
 import Systems from "./pages/School/Systems";
 import Notifications from "./pages/School/Notifications";
@@ -13,7 +13,7 @@ import Settings from "./pages/School/Settings";
 import Users from "./pages/School/Users";
 import ClassManagement from "./pages/School/ClassManagement";
 import ClassStudents from "./pages/School/ClassStudents";
-
+import AddStaff from "./pages/School/Staff/AddStaff";
 
 function App() {
   return (
@@ -27,6 +27,8 @@ function App() {
         <Route path="/school/dashboard" element={<SchoolDashboard />} />
         <Route path="/school/students" element={<Students />} />
         <Route path="/school/add-student/" element={<AddStudent />} />
+        <Route path="/school/add-staff/" element={<AddStaff />} />
+        <Route path="/school/add-staff/:id" element={<AddStaff />} />
         <Route path="/school/edit-student/:id" element={<EditStudent />} />
         <Route path="/school/staff" element={<Staff />} />
         <Route path="/school/orders" element={<Orders />} />

@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import FormField from "../../components/form/FormField";
+import FormField from "../../../components/form/FormField";
 
 const AddStudent = () => {
   const navigate = useNavigate();
   const [classes, setClasses] = useState([]);
-  
-  const [loading, setLoading] = useState(false); 
+
+  const [loading, setLoading] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -70,9 +70,13 @@ const AddStudent = () => {
       navigate("/school/students");
     } catch (err) {
       console.error("Error adding student:", err);
-      alert("Failed to add student");
+      if (err.response && err.response.data && err.response.data.message) {
+        alert(err.response.data.message);
+      } else {
+        alert("Failed to add student");
+      }
     }
-     finally {
+    finally {
       setLoading(false); // re-enable button
     }
   };

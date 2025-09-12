@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import { FiEdit, FiTrash, FiDownload, FiPlus } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import SchoolLayout from "../../components/layout/SchoolLayout";
-import ImportStudents from "../../components/ImportStudents";
+import SchoolLayout from "../../../components/layout/SchoolLayout";
+import ImportStudents from "../../../components/ImportStudents";
 
 const Students = () => {
   const navigate = useNavigate();

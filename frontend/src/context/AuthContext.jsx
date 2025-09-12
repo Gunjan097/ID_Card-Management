@@ -1,5 +1,6 @@
 // Import necessary React hooks and context API
 import { createContext, useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 // Create a new context for authentication
 const AuthContext = createContext();
@@ -10,21 +11,22 @@ export const AuthProvider = ({ children }) => {
   const [authData, setAuthData] = useState(() => {
     const token = localStorage.getItem("token");
     const user = localStorage.getItem("user");
-
+    
     // If both token and user exist, parse and return as initial state
     return token && user ? { token, user: JSON.parse(user) } : null;
   });
-
+  
   // Function to log in the user
   const login = ({ token, user }) => {
     // Save token and user info to localStorage
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
-
+    console.log('user:',user);
+    
     // Update the authData state with token and user
     setAuthData({ token, user });
   };
-
+  
   // Function to log out the user
   const logout = () => {
     // Remove token and user from localStorage
