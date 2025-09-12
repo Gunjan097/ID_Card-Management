@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import SuperAdmin from "../models/SuperAdmin.js";
 
 export const protect = (req, res, next) => {
     // Get token from the Authorization header (format: "Bearer token_here")
@@ -23,12 +24,22 @@ export const protect = (req, res, next) => {
     }
 };
 
-export const superAdminOnly = (req, res, next) => {
-    if (req.user.role !== "SuperAdmin") {
-        return res.status(403).json({ message: "Super Admin access only" });
-    }
+
+export const protectSuperAdmin = async (req, res, next) => {
+  let token = req.headers.authorization?.split(" ")[1];
+  if (!token) return res.status(401).json({ message: "No token provided" });
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const superAdmin = await SuperAdmin.findById(decoded.id).select("-password");
+    if (!superAdmin) return res.status(401).json({ message: "Not authorized" });
+    req.superAdmin = superAdmin;
     next();
+  } catch (err) {
+    res.status(401).json({ message: "Invalid token" });
+  }
 };
+
 
 export const adminOnly = (req, res, next) => {
     if (req.user.role !== "Admin") {

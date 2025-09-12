@@ -8,7 +8,7 @@ import schoolRoutes from "./routes/schoolRoutes.js"
 import classRoutes from "./routes/classRoutes.js";
 import studentRoutes from "./routes/studentRoutes.js";
 import superAdminRoutes from "./routes/superAdminRoutes.js";
-
+import staffRoutes from "./routes/staffRoutes.js";
 
 import path from "path";
 import multer from "multer"; 
@@ -28,6 +28,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/schools", schoolRoutes);
 app.use("/api/classes", classRoutes);
 app.use("/api/students", studentRoutes);
+app.use("/api/staff", staffRoutes);
 
 // Serve static files
 const __dirname = path.resolve();
