@@ -1,80 +1,109 @@
-// controllers/superAdminController.js
 import bcrypt from "bcryptjs";
-import Admin from "../models/Admin.js";
+import superadmin from "../models/SuperAdmin.js";
 import School from "../models/School.js";
 
+
 // ===============================
-// @desc   Get All Admins
-// @route  GET /api/superadmin/admins
-// @access Super Admin Only
+// Admin Management
 // ===============================
+
+// Create Admin
+export const createAdmin = async (req, res) => {
+  const { name, email, password, permissions } = req.body;
+
+  try {
+    const existingAdmin = await Admin.findOne({ email });
+    if (existingAdmin) return res.status(400).json({ message: "Admin already exists" });
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newAdmin = await Admin.create({
+      name,
+      email,
+      password: hashedPassword,
+      permissions
+    });
+
+    res.status(201).json({ message: "Admin created successfully", admin: newAdmin });
+  } catch (error) {
+    res.status(500).json({ message: "Error creating admin", error: error.message });
+  }
+};
+
+// Get All Admins
 export const getAllAdmins = async (req, res) => {
   try {
-    const admins = await Admin.find().populate("createdBy", "email");
+    const admins = await Admin.find().select("-password");
     res.status(200).json(admins);
   } catch (error) {
-    res.status(500).json({ message: "Failed to fetch admins", error: error.message });
+    res.status(500).json({ message: "Error fetching admins", error: error.message });
   }
 };
 
-// ===============================
-// @desc   Delete Admin by ID
-// @route  DELETE /api/superadmin/admin/:id
-// @access Super Admin Only
-// ===============================
+// Delete Admin
 export const deleteAdmin = async (req, res) => {
   try {
-    await Admin.findByIdAndDelete(req.params.id);
+    const admin = await Admin.findById(req.params.id);
+    if (!admin) return res.status(404).json({ message: "Admin not found" });
+
+    await admin.deleteOne();
     res.status(200).json({ message: "Admin deleted successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Failed to delete admin", error: error.message });
+    res.status(500).json({ message: "Error deleting admin", error: error.message });
   }
 };
 
-// ===============================
-// @desc   Get All Schools
-// @route  GET /api/superadmin/schools
-// @access Super Admin Only
-// ===============================
-export const getAllSchools = async (req, res) => {
-  try {
-    const schools = await School.find().populate("createdBy", "email");
-    res.status(200).json(schools);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to fetch schools", error: error.message });
-  }
-};
-
-// ===============================
-// @desc   Delete School by ID
-// @route  DELETE /api/superadmin/school/:id
-// @access Super Admin Only
-// ===============================
-export const deleteSchool = async (req, res) => {
-  try {
-    await School.findByIdAndDelete(req.params.id);
-    res.status(200).json({ message: "School deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Failed to delete school", error: error.message });
-  }
-};
-
-
-// Super Admin changes Admin or School password
-export const superAdminChangePassword = async (req, res) => {
-  const { userId, newPassword, role } = req.body;
+// Change Admin Password
+export const changeAdminPassword = async (req, res) => {
+  const { newPassword } = req.body;
 
   try {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    if (role === "Admin") {
-      await Admin.findByIdAndUpdate(userId, { password: hashedPassword });
-    } else if (role === "School") {
-      await School.findByIdAndUpdate(userId, { password: hashedPassword });
-    } else {
-      return res.status(400).json({ message: "Invalid role specified" });
-    }
+    await Admin.findByIdAndUpdate(req.params.id, { password: hashedPassword });
 
-    res.status(200).json({ message: "Password updated successfully" });
+    res.status(200).json({ message: "Admin password updated successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error updating password", error: error.message });
+  }
+};
+
+
+// ===============================
+// School Management
+// ===============================
+
+// Get All Schools
+export const superAdminGetAllSchools = async (req, res) => {
+  try {
+    const schools = await School.find().populate("createdBy", "name email");
+    res.status(200).json(schools);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching schools", error: error.message });
+  }
+};
+
+// Delete School
+export const superAdminDeleteSchool = async (req, res) => {
+  try {
+    const school = await School.findById(req.params.id);
+    if (!school) return res.status(404).json({ message: "School not found" });
+
+    await school.deleteOne();
+    res.status(200).json({ message: "School deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error deleting school", error: error.message });
+  }
+};
+
+// Change School Password
+export const superAdminChangeSchoolPassword = async (req, res) => {
+  const { newPassword } = req.body;
+
+  try {
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await School.findByIdAndUpdate(req.params.id, { password: hashedPassword });
+
+    res.status(200).json({ message: "School password updated successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error updating password", error: error.message });
   }

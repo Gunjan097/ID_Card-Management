@@ -31,7 +31,7 @@ export const superAdminSignup = async (req, res) => {
 // ===============================
 // Super Admin Login
 // ===============================
-export const superAdminLogin = async (req, res) => {
+export const superadminLogin = async (req, res) => {
     const { email, password } = req.body;
 
     try {
@@ -111,7 +111,7 @@ export const adminLogin = async (req, res) => {
 // ===============================
 export const schoolLogin = async (req, res) => {
     const { email, password } = req.body;
-
+    console.log(email, password);
     try {
         const school = await School.findOne({ email });
         if (!school) return res.status(404).json({ message: "School not found" });
@@ -120,8 +120,10 @@ export const schoolLogin = async (req, res) => {
         if (!isMatch) return res.status(400).json({ message: "Invalid password" });
 
         const token = generateToken(school._id, "School");
-
-        res.json({ token, user: { id: school._id, email, role: "School" } });
+        console.log(school.schoolName, school.address)
+        res.json({ token, user: { id: school._id, 
+             name: school.name || "Unknown School",
+             email, role: "School" } });
     } catch (error) {
         res.status(500).json({ message: "Error logging in", error: error.message });
     }

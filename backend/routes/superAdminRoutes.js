@@ -1,21 +1,30 @@
 import express from "express";
 import {
+  createAdmin,
   getAllAdmins,
   deleteAdmin,
-  getAllSchools,
-  deleteSchool,
-  superAdminChangePassword
+  changeAdminPassword,
+  superAdminGetAllSchools,
+  superAdminDeleteSchool,
+  superAdminChangeSchoolPassword
 } from "../controllers/superAdminController.js";
 
-import { protect, superAdminOnly } from "../middlewares/authMiddleware.js";
+import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-// ✅ Must be authenticated and super admin
-router.get("/admins", protect, superAdminOnly, getAllAdmins);
-router.delete("/admin/:id", protect, superAdminOnly, deleteAdmin);
+// ✅ Protect all routes → Only SuperAdmin allowed
 
-router.get("/schools", protect, superAdminOnly, getAllSchools);
-router.delete("/school/:id", protect, superAdminOnly, deleteSchool);
-router.put("/change-password", protect, superAdminOnly, superAdminChangePassword);
+// Admin management
+router.use(protect, authorizeRoles("SuperAdmin"));
+router.post("/admins", createAdmin);
+router.get("/admins", getAllAdmins);
+router.delete("/admins/:id", deleteAdmin);
+router.put("/admins/:id/change-password", changeAdminPassword);
+
+// School management
+router.get("/schools", superAdminGetAllSchools);
+router.delete("/schools/:id", superAdminDeleteSchool);
+router.put("/schools/:id/change-password", superAdminChangeSchoolPassword);
+
 export default router;
