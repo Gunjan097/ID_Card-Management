@@ -19,9 +19,9 @@ export const AuthProvider = ({ children }) => {
   // Function to log in the user
   const login = ({ token, user }) => {
     // Save token and user info to localStorage
+    console.log('user:',user);
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
-    console.log('user:',user);
     
     // Update the authData state with token and user
     setAuthData({ token, user });

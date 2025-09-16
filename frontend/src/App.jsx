@@ -15,12 +15,17 @@ import ClassManagement from "./pages/School/ClassManagement";
 import ClassStudents from "./pages/School/ClassStudents";
 import AddStaff from "./pages/School/Staff/AddStaff";
 
+import SuperAdminLogin from "./pages/Superadmin/SuperAdminLogin";
+import SuperAdminDashboard from "./pages/Superadmin/SuperAdminDashboard";
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Public */}
         <Route path="/" element={<Login />} />
+        <Route path="/superadmin/login" element={<SuperAdminLogin />} />
+        <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
 
         {/* School Section */}
         <Route path="/school/class/:className" element={<ClassStudents />} />
