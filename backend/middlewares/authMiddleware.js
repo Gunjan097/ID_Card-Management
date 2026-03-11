@@ -46,3 +46,12 @@ export const authorizeRoles = (...roles) => {
     next();
   };
 };
+
+// ✅ Restrict to Admins and SuperAdmins
+export const adminOnly = (req, res, next) => {
+  const role = req.user?.role;
+  if (role === "Admin" || role === "SuperAdmin") {
+    return next();
+  }
+  return res.status(403).json({ message: "Access denied. Admins only." });
+};

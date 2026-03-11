@@ -1,6 +1,6 @@
 // Import necessary React hooks and context API
-import { createContext, useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { createContext, useContext, useEffect, useState } from "react";
+import axiosClient, { attachTokenInterceptors } from "../api/axiosClient";
 
 // Create a new context for authentication
 const AuthContext = createContext();
@@ -18,8 +18,6 @@ export const AuthProvider = ({ children }) => {
   
   // Function to log in the user
   const login = ({ token, user }) => {
-    // Save token and user info to localStorage
-    console.log('user:',user);
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
     
@@ -36,6 +34,14 @@ export const AuthProvider = ({ children }) => {
     // Clear the authData state
     setAuthData(null);
   };
+
+  // Attach axios interceptors once
+  useEffect(() => {
+    attachTokenInterceptors(
+      () => localStorage.getItem("token"),
+      logout // auto-logout on 401
+    );
+  }, []);
 
   // Provide the context value to all children components
   // - `authData`: current authentication state (token + user)

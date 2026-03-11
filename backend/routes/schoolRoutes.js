@@ -3,20 +3,22 @@ import { createSchool, getAllSchools, deleteSchool , changeSchoolPassword } from
 
 import { protect, adminOnly } from "../middlewares/authMiddleware.js";
 import { checkManageSchoolsPermission } from "../middlewares/permissionMiddleware.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { createSchoolValidator } from "../validations/schoolValidation.js";
 
 const router = express.Router();
 
 // All routes are protected and need school management permission
-router.post("/", protect, adminOnly, checkManageSchoolsPermission, createSchool);
-router.get("/", protect, adminOnly, checkManageSchoolsPermission, getAllSchools);
-router.delete("/:id", protect, adminOnly, checkManageSchoolsPermission, deleteSchool);
+router.post("/", protect, adminOnly, checkManageSchoolsPermission, createSchoolValidator, asyncHandler(createSchool));
+router.get("/", protect, adminOnly, checkManageSchoolsPermission, asyncHandler(getAllSchools));
+router.delete("/:id", protect, adminOnly, checkManageSchoolsPermission, asyncHandler(deleteSchool));
 
 router.put(
   "/:id/change-password",
   protect,
   adminOnly,
   checkManageSchoolsPermission,
-  changeSchoolPassword
+  asyncHandler(changeSchoolPassword)
 );
 
 export default router;
