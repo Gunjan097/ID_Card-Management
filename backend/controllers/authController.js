@@ -111,7 +111,6 @@ export const adminLogin = async (req, res) => {
 // ===============================
 export const schoolLogin = async (req, res) => {
     const { email, password } = req.body;
-    console.log(email, password);
     try {
         const school = await School.findOne({ where: { email } });
         if (!school) return res.status(404).json({ message: "School not found" });
@@ -120,7 +119,6 @@ export const schoolLogin = async (req, res) => {
         if (!isMatch) return res.status(400).json({ message: "Invalid password" });
 
         const token = generateToken(school.id, "School");
-        console.log(school.schoolName, school.address)
         res.json({ token, user: { id: school.id, 
              name: school.schoolName || school.name || "Unknown School",
              email, role: "School" } });

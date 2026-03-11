@@ -14,7 +14,6 @@ const generateImageHash = async (imageUrl) => {
 // ✅ Add new staff
 export const addStaff = async (req, res) => {
   try {
-    // console.log(req.body);
     if (req.file) {
       const imageHash = await generateImageHash(req.file.path);
       const existingStaff = await Staff.findOne({ where: { imageHash } });
@@ -39,7 +38,6 @@ export const addStaff = async (req, res) => {
     });
     res.status(201).json(staff);
   } catch (error) {
-    console.log("Error:", error);
     res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
@@ -63,7 +61,6 @@ export const getStaffById = async (req, res) => {
   try {
     const { id } = req.params;
     const staff = await Staff.findByPk(id);
-    console.log(staff);
     if (!staff) {
       return res.status(404).json({ message: "Staff not found" });
     }

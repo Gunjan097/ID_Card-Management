@@ -28,8 +28,6 @@ export const createStudent = async (req, res) => {
     if (!name || !className) {
       return res.status(400).json({ message: "Name and className are required" });
     }
-    console.log(req.user)
-
     const createdStudent = await Student.create({
       schoolId: req.user.userId, // from authMiddleware
       name,
@@ -49,6 +47,9 @@ export const createStudent = async (req, res) => {
     });
     res.status(201).json(createdStudent);
   } catch (error) {
+    if (error.name === "SequelizeUniqueConstraintError") {
+      return res.status(400).json({ error: "Duplicate entry for unique field" });
+    }
     res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
@@ -223,7 +224,6 @@ export const deleteStudents = async (req, res) => {
 
 
 export const importStudents = async (req, res) => {
-  // console.log(req.user)
   try {
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
