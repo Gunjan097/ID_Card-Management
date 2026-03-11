@@ -1,16 +1,49 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const schoolSchema = new mongoose.Schema(
+const School = sequelize.define(
+  "School",
   {
-    name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true },
-    password: { type: String, required: true, minlength: 6 },
-    pincode: { type: String, trim: true },
-
-    // ✅ Store classes as array of strings
-    classes: [{ type: String, trim: true }],
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    schoolName: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      set(value) {
+        this.setDataValue("schoolName", value?.trim());
+      },
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+      validate: { isEmail: true },
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    address: {
+      type: DataTypes.STRING,
+    },
+    phoneNumber: {
+      type: DataTypes.STRING,
+    },
+    pincode: {
+      type: DataTypes.STRING,
+    },
+    classes: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
+      defaultValue: [],
+    },
+    createdBy: {
+      type: DataTypes.UUID, // Admin who created
+    },
   },
-  { timestamps: true }
+  { tableName: "schools", timestamps: true }
 );
 
-export default mongoose.model("School", schoolSchema);
+export default School;

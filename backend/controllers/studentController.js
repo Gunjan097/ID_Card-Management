@@ -2,7 +2,7 @@ import Student from "../models/Student.js";
 import fs from "fs";
 import csv from "csv-parser";
 import XLSX from "xlsx";
-import { useTransition } from "react";
+import { Op } from "sequelize";
 
 // @desc    Create a new student
 // @route   POST /api/students
@@ -30,8 +30,8 @@ export const createStudent = async (req, res) => {
     }
     console.log(req.user)
 
-    const student = new Student({
-      school: req.user.userId, // from authMiddleware
+    const createdStudent = await Student.create({
+      schoolId: req.user.userId, // from authMiddleware
       name,
       rollNo,
       uniqueId,
@@ -47,16 +47,9 @@ export const createStudent = async (req, res) => {
       className,
       photo: req.file ? req.file.path : null,
     });
-
-    // console.log(student)
-    const createdStudent = await student.save();
     res.status(201).json(createdStudent);
   } catch (error) {
-    if (error.code === 11000) { // duplicate key error
-      res.status(400).json({ error: "Duplicate entry" });
-    } else {
-      res.status(500).json({ message: "Server Error", error: error.message });
-    }
+    res.status(500).json({ message: "Server Error", error: error.message });
   }
 };
 
@@ -71,22 +64,22 @@ export const getAllStudents = async (req, res) => {
 
     const { search, className } = req.query;
 
-    // Build query
-    const query = { school: req.user.userId };
-    if (className) query.className = className;
+    const where = { schoolId: req.user.userId };
+    if (className) where.className = className;
     if (search) {
-      query.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { rollNo: { $regex: search, $options: "i" } },
-        { uniqueId: { $regex: search, $options: "i" } },
+      where[Op.or] = [
+        { name: { [Op.iLike]: `%${search}%` } },
+        { rollNo: { [Op.iLike]: `%${search}%` } },
+        { uniqueId: { [Op.iLike]: `%${search}%` } },
       ];
     }
 
-    const total = await Student.countDocuments(query);
-    const students = await Student.find(query)
-      .skip(skip)
-      .limit(limit)
-      .sort({ createdAt: -1 });
+    const { rows: students, count: total } = await Student.findAndCountAll({
+      where,
+      offset: skip,
+      limit,
+      order: [["createdAt", "DESC"]],
+    });
 
     res.json({
       students,
@@ -107,12 +100,13 @@ export const getStudentsByClassName = async (req, res) => {
   try {
     const { className } = req.params;
 
-    const query = {
-      school: req.user.userId,
-      className: { $regex: new RegExp(`^${className}$`, "i") }, // case-insensitive match
-    };
-
-    const students = await Student.find(query).sort({ createdAt: -1 });
+    const students = await Student.findAll({
+      where: {
+        schoolId: req.user.userId,
+        className: { [Op.iLike]: className },
+      },
+      order: [["createdAt", "DESC"]],
+    });
 
     res.json({
       students,
@@ -130,8 +124,7 @@ export const getStudentsByClassName = async (req, res) => {
 export const getStudentById = async (req, res) => {
   try {
     const student = await Student.findOne({
-      _id: req.params.id,
-      school: req.user.userId,
+      where: { id: req.params.id, schoolId: req.user.userId },
     });
 
     if (!student) {
@@ -166,35 +159,32 @@ export const updateStudent = async (req, res) => {
     } = req.body;
 
     const student = await Student.findOne({
-      _id: req.params.id,
-      school: req.user.userId,
+      where: { id: req.params.id, schoolId: req.user.userId },
     });
     
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
     }
 
-    // update fields
-    if (name) student.name = name;
-    if (rollNo) student.rollNo = rollNo;
-    if (uniqueId) student.uniqueId = uniqueId;
-    if (grNo) student.grNo = grNo;
-    if (rfidNo) student.rfidNo = rfidNo;
-    if (aadharNumber) student.aadharNumber = aadharNumber;
-    if (fatherName) student.fatherName = fatherName;
-    if (motherName) student.motherName = motherName;
-    if (dob) student.dob = dob;
-    if (phone1) student.phone1 = phone1;
-    if (phone2) student.phone2 = phone2;
-    if (gender) student.gender = gender;
-    if (className) student.className = className;
+    const updateData = {
+      name: name ?? student.name,
+      rollNo: rollNo ?? student.rollNo,
+      uniqueId: uniqueId ?? student.uniqueId,
+      grNo: grNo ?? student.grNo,
+      rfidNo: rfidNo ?? student.rfidNo,
+      aadharNumber: aadharNumber ?? student.aadharNumber,
+      fatherName: fatherName ?? student.fatherName,
+      motherName: motherName ?? student.motherName,
+      dob: dob ?? student.dob,
+      phone1: phone1 ?? student.phone1,
+      phone2: phone2 ?? student.phone2,
+      gender: gender ?? student.gender,
+      className: className ?? student.className,
+      photo: req.file ? req.file.path : student.photo,
+    };
 
-    if (req.file) {
-      student.photo = req.file.path; // update photo if new file uploaded
-    }
-    
-    const updatedStudent = await student.save();
-    res.json(updatedStudent);
+    await student.update(updateData);
+    res.json(student);
   } catch (error) {
     res.status(500).json({ message: "Server Error", error: error.message });
   }
@@ -216,10 +206,12 @@ export const deleteStudents = async (req, res) => {
       return res.status(400).json({ message: "No student IDs provided" });
     }
 
-    const result = await Student.deleteMany({ _id: { $in: ids } });
+    const deletedCount = await Student.destroy({
+      where: { id: ids },
+    });
 
     return res.json({
-      message: `${result.deletedCount} student(s) deleted successfully`,
+      message: `${deletedCount} student(s) deleted successfully`,
     });
   } catch (err) {
     console.error("Delete error:", err);
@@ -268,28 +260,29 @@ export const importStudents = async (req, res) => {
 
 const saveStudents = async (data, schoolId) => {
   for (let row of data) {
-    // Construct the student data object
     const studentData = {
-      school: schoolId,
-      name: row.name || 'N/A',  // Default value if missing
-      rollNo: row.rollNo || '',  // Default empty string if missing
-      className: row.className || 'Unknown',  // Default value if missing
-      gender: row.gender || 'Not Specified',  // Default value if missing
-      dob: row.dob ? new Date(row.dob) : null,  // Parse DOB if available
-      phone1: row.phone1 || '',  // Default empty string if missing
-      fatherName: row.fatherName || '',  // Default empty string if missing
-      motherName: row.motherName || '',  // Default empty string if missing
+      schoolId,
+      name: row.name || "N/A",
+      rollNo: row.rollNo || "",
+      className: row.className || "Unknown",
+      gender: row.gender || "Not Specified",
+      dob: row.dob ? new Date(row.dob).toISOString() : null,
+      phone1: row.phone1 || "",
+      fatherName: row.fatherName || "",
+      motherName: row.motherName || "",
     };
 
-    // Insert the student record without checking for duplicates
-    await Student.create(studentData);  // Directly create a new entry in the database
+    await Student.create(studentData);
   }
 };
 
 
 export const exportStudents = async (req, res) => {
   try {
-    const students = await Student.find({ school: req.user.userId }).lean();
+    const students = await Student.findAll({
+      where: { schoolId: req.user.userId },
+      raw: true,
+    });
 
     if (!students || students.length === 0) {
       return res.status(404).json({ message: "No students found" });
