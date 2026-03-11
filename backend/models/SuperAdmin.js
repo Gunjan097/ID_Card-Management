@@ -1,23 +1,37 @@
 // models/superAdmin.js
-import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const superAdminSchema = new mongoose.Schema({
-  name: { type: String, required: true, trim: true },
-  email: { type: String, required: true, unique: true, lowercase: true },
-  password: { type: String, required: true, minlength: 6 },
-}, { timestamps: true });
+const SuperAdmin = sequelize.define(
+  "SuperAdmin",
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      set(value) {
+        this.setDataValue("name", value?.trim());
+      },
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+      validate: { isEmail: true },
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+  },
+  {
+    tableName: "super_admins",
+    timestamps: true,
+  }
+);
 
-// Hash password before save
-superAdminSchema.pre("save", async function(next) {
-  if (!this.isModified("password")) return next();
-  this.password = await bcrypt.hash(this.password, 10);
-  next();
-});
-
-// Compare password
-superAdminSchema.methods.matchPassword = async function(enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
-};
-
-export default mongoose.model("SuperAdmin", superAdminSchema);
+export default SuperAdmin;

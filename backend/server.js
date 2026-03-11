@@ -1,20 +1,18 @@
 import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
-import connectDB from "./config/db.js";
 import { cloudinaryConfig } from "./config/cloudinary.js";
 import authRoutes from "./routes/authRoutes.js";
-import schoolRoutes from "./routes/schoolRoutes.js"
+import schoolRoutes from "./routes/schoolRoutes.js";
 import classRoutes from "./routes/classRoutes.js";
 import studentRoutes from "./routes/studentRoutes.js";
 import superAdminRoutes from "./routes/superAdminRoutes.js";
 import staffRoutes from "./routes/staffRoutes.js";
+import { sequelize } from "./models/index.js";
 
 import path from "path";
-import multer from "multer"; 
+import cors from "cors";
 
-import cors from 'cors';
-connectDB();
 cloudinaryConfig();
 
 const app = express();
@@ -35,4 +33,19 @@ const __dirname = path.resolve();
 app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+const start = async () => {
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync();
+    console.log("Postgres connected & models synced");
+    app.listen(PORT, () =>
+      console.log(`Server running on port ${PORT}`)
+    );
+  } catch (err) {
+    console.error("Unable to start server:", err);
+    process.exit(1);
+  }
+};
+
+start();

@@ -1,30 +1,34 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const studentSchema = new mongoose.Schema(
+const Student = sequelize.define(
+  "Student",
   {
-    school: { type: mongoose.Schema.Types.ObjectId, ref: "School", required: true },
-
-    // Basic Info
-    name: { type: String, required: true, trim: true },
-    rollNo: { type: String, trim: true },
-    // ✅ String now
-    gender: { type: String, enum: ["Male", "Female", "Other"], trim: true },
-    dob: { type: String, trim: true }, // Format: ddmmyy
-    phone1: { type: String, trim: true },
-    phone2: { type: String, trim: true },
-    className: { type: String, required: true, trim: true },
-    // Extended Info
-    fatherName: { type: String, trim: true },
-    motherName: { type: String, trim: true },
-    aadharNumber: { type: String, trim: true, unique:true },
-    uniqueId: { type: String, trim: true, unique:true },
-    grNo: { type: String, trim: true, unique:true },
-    rfidNo: { type: String, trim: true, unique:true },
-
-    // Photo
-    photo: { type: String, trim: true }, // Cloudinary URL
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    schoolId: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+    name: { type: DataTypes.STRING, allowNull: false },
+    rollNo: { type: DataTypes.STRING },
+    gender: { type: DataTypes.STRING },
+    dob: { type: DataTypes.STRING }, // store as string like original
+    phone1: { type: DataTypes.STRING },
+    phone2: { type: DataTypes.STRING },
+    className: { type: DataTypes.STRING, allowNull: false },
+    fatherName: { type: DataTypes.STRING },
+    motherName: { type: DataTypes.STRING },
+    aadharNumber: { type: DataTypes.STRING, unique: true },
+    uniqueId: { type: DataTypes.STRING, unique: true },
+    grNo: { type: DataTypes.STRING, unique: true },
+    rfidNo: { type: DataTypes.STRING, unique: true },
+    photo: { type: DataTypes.STRING },
   },
-  { timestamps: true }
+  { tableName: "students", timestamps: true }
 );
 
-export default mongoose.model("Student", studentSchema);
+export default Student;

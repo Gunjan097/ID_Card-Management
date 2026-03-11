@@ -1,14 +1,41 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const adminSchema = new mongoose.Schema({
-    username: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "SuperAdmin" },
+const Admin = sequelize.define(
+  "Admin",
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    username: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+      validate: { isEmail: true },
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    createdBy: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
     permissions: {
-        manageSchools: { type: Boolean, default: false },
-        exportData: { type: Boolean, default: false }
-    }
-}, { timestamps: true });
+      type: DataTypes.JSONB,
+      defaultValue: {
+        manageSchools: false,
+        exportData: false,
+      },
+    },
+  },
+  { tableName: "admins", timestamps: true }
+);
 
-export default mongoose.model("Admin", adminSchema);
+export default Admin;

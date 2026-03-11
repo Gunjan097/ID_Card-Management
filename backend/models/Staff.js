@@ -1,18 +1,28 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const staffSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  post: { type: String, required: true },
-  phone1: { type: String },
-  phone2: { type: String },
-  email: { type: String },
-  parentsName: { type: String },
-  dob: { type: Date },
-  joiningDate: { type: Date },
-  imageUrl: { type: String },
-  imagePublicId: { type: String },
-  imageHash: { type: String},
-  school: { type: mongoose.Schema.Types.ObjectId, ref: "School", required: true },
-}, { timestamps: true });
+const Staff = sequelize.define(
+  "Staff",
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    name: { type: DataTypes.STRING, allowNull: false },
+    post: { type: DataTypes.STRING, allowNull: false },
+    phone1: { type: DataTypes.STRING },
+    phone2: { type: DataTypes.STRING },
+    email: { type: DataTypes.STRING },
+    parentsName: { type: DataTypes.STRING },
+    dob: { type: DataTypes.DATEONLY },
+    joiningDate: { type: DataTypes.DATEONLY },
+    imageUrl: { type: DataTypes.STRING },
+    imagePublicId: { type: DataTypes.STRING },
+    imageHash: { type: DataTypes.STRING },
+    schoolId: { type: DataTypes.UUID, allowNull: false },
+  },
+  { tableName: "staff", timestamps: true }
+);
 
-export default mongoose.model("Staff", staffSchema);
+export default Staff;

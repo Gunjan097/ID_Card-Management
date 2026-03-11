@@ -11,18 +11,22 @@ export const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET); 
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded; // { id, role } stored when signing token
 
     // Optionally fetch user details (excluding password)
     if (decoded.role === "SuperAdmin") {
-      // console.log("Fetching superadmin with ID:", decoded);
-      req.account = await SuperAdmin.findById(decoded.userId).select("-password");
+      req.account = await SuperAdmin.findByPk(decoded.userId, {
+        attributes: { exclude: ["password"] },
+      });
     } else if (decoded.role === "Admin") {
-      req.account = await Admin.findById(decoded.id).select("-password");
+      req.account = await Admin.findByPk(decoded.userId, {
+        attributes: { exclude: ["password"] },
+      });
     } else if (decoded.role === "School") {
-      // console.log("Fetching school with ID:", decoded);
-      req.account = await School.findById(decoded.userId).select("-password");
+      req.account = await School.findByPk(decoded.userId, {
+        attributes: { exclude: ["password"] },
+      });
     }
 
     if (!req.account) return res.status(401).json({ message: "User not found" });

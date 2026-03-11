@@ -11,7 +11,7 @@ export const superAdminSignup = async (req, res) => {
     const { username, email, password } = req.body;
 
     try {
-        const existingSuperAdmin = await SuperAdmin.findOne({});
+        const existingSuperAdmin = await SuperAdmin.findOne();
         if (existingSuperAdmin) {
             return res.status(400).json({ message: "Super Admin already exists" });
         }
@@ -19,10 +19,10 @@ export const superAdminSignup = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        const superAdmin = await SuperAdmin.create({ username, email, password: hashedPassword });
-        const token = generateToken(superAdmin._id, "SuperAdmin");
+        const superAdmin = await SuperAdmin.create({ name: username, email, password: hashedPassword });
+        const token = generateToken(superAdmin.id, "SuperAdmin");
 
-        res.status(201).json({ token, user: { id: superAdmin._id, username, email, role: "SuperAdmin" } });
+        res.status(201).json({ token, user: { id: superAdmin.id, username, email, role: "SuperAdmin" } });
     } catch (error) {
         res.status(500).json({ message: "Error creating Super Admin", error: error.message });
     }
@@ -35,14 +35,14 @@ export const superadminLogin = async (req, res) => {
     const { email, password } = req.body;
 
     try {
-        const superAdmin = await SuperAdmin.findOne({ email });
+        const superAdmin = await SuperAdmin.findOne({ where: { email } });
         if (!superAdmin) return res.status(404).json({ message: "Super Admin not found" });
 
         const isMatch = await bcrypt.compare(password, superAdmin.password);
         if (!isMatch) return res.status(400).json({ message: "Invalid password" });
 
-        const token = generateToken(superAdmin._id, "SuperAdmin");
-        res.json({ token, user: { id: superAdmin._id, email, role: "SuperAdmin" } });
+        const token = generateToken(superAdmin.id, "SuperAdmin");
+        res.json({ token, user: { id: superAdmin.id, email, role: "SuperAdmin" } });
     } catch (error) {
         res.status(500).json({ message: "Error logging in", error: error.message });
     }
@@ -55,7 +55,7 @@ export const createAdmin = async (req, res) => {
     const { username, email, password, permissions } = req.body;
 
     try {
-        const existingAdmin = await Admin.findOne({ email });
+        const existingAdmin = await Admin.findOne({ where: { email } });
         if (existingAdmin) return res.status(400).json({ message: "Admin already exists" });
 
         const salt = await bcrypt.genSalt(10);
@@ -82,19 +82,19 @@ export const adminLogin = async (req, res) => {
     const { email, password } = req.body;
 
     try {
-        const admin = await Admin.findOne({ email });
+        const admin = await Admin.findOne({ where: { email } });
         if (!admin) return res.status(404).json({ message: "Admin not found" });
 
         const isMatch = await bcrypt.compare(password, admin.password);
         if (!isMatch) return res.status(400).json({ message: "Invalid password" });
 
         // 👇 Pass permissions to token
-        const token = generateToken(admin._id, "Admin", admin.permissions);
+        const token = generateToken(admin.id, "Admin", admin.permissions);
 
         res.json({
             token,
             user: {
-                id: admin._id,
+                id: admin.id,
                 email,
                 role: "Admin",
                 permissions: admin.permissions
@@ -113,16 +113,16 @@ export const schoolLogin = async (req, res) => {
     const { email, password } = req.body;
     console.log(email, password);
     try {
-        const school = await School.findOne({ email });
+        const school = await School.findOne({ where: { email } });
         if (!school) return res.status(404).json({ message: "School not found" });
 
         const isMatch = await bcrypt.compare(password, school.password);
         if (!isMatch) return res.status(400).json({ message: "Invalid password" });
 
-        const token = generateToken(school._id, "School");
+        const token = generateToken(school.id, "School");
         console.log(school.schoolName, school.address)
-        res.json({ token, user: { id: school._id, 
-             name: school.name || "Unknown School",
+        res.json({ token, user: { id: school.id, 
+             name: school.schoolName || school.name || "Unknown School",
              email, role: "School" } });
     } catch (error) {
         res.status(500).json({ message: "Error logging in", error: error.message });

@@ -1,14 +1,33 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const classSchema = new mongoose.Schema(
+const ClassModel = sequelize.define(
+  "Class",
   {
-    className: { type: String, required: true, trim: true },
-    school: { type: mongoose.Schema.Types.ObjectId, ref: "School", required: true },
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    className: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    schoolId: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
   },
-  { timestamps: true }
+  {
+    tableName: "classes",
+    timestamps: true,
+    indexes: [
+      {
+        unique: true,
+        fields: ["className", "schoolId"],
+      },
+    ],
+  }
 );
 
-// Prevent duplicate class names per school (case-insensitive)
-classSchema.index({ className: 1, school: 1 }, { unique: true });
-
-export default mongoose.model("Class", classSchema);
+export default ClassModel;

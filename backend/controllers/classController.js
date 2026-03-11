@@ -11,23 +11,20 @@ export const addClass = async (req, res) => {
     }
 
     // Fetch school
-    const school = await School.findById(schoolId);
+    const school = await School.findByPk(schoolId);
     if (!school) return res.status(404).json({ message: "School not found" });
 
     // Prevent duplicates (case-insensitive)
-    if (
-      school.classes.some(
-        (cls) => cls.toLowerCase() === className.toLowerCase()
-      )
-    ) {
+    const existing = (school.classes || []).some(
+      (cls) => cls.toLowerCase() === className.toLowerCase()
+    );
+    if (existing) {
       return res.status(400).json({ message: "Class already exists" });
     }
 
-    // Push new class (atomic update)
-    await School.updateOne(
-      { _id: schoolId },
-      { $push: { classes: className.trim() } }
-    );
+    const updated = [...(school.classes || []), className.trim()];
+    school.classes = updated;
+    await school.save();
 
     res.status(201).json({ message: "Class added", className });
   } catch (err) {
@@ -46,14 +43,19 @@ export const removeClass = async (req, res) => {
       return res.status(400).json({ message: "Class name is required" });
     }
 
-    const result = await School.updateOne(
-      { _id: schoolId },
-      { $pull: { classes: className.trim() } }
+    const school = await School.findByPk(schoolId);
+    if (!school) return res.status(404).json({ message: "School not found" });
+
+    const filtered = (school.classes || []).filter(
+      (cls) => cls.toLowerCase() !== className.toLowerCase()
     );
 
-    if (result.modifiedCount === 0) {
+    if (filtered.length === (school.classes || []).length) {
       return res.status(404).json({ message: "Class not found" });
     }
+
+    school.classes = filtered;
+    await school.save();
 
     res.status(200).json({ message: "Class removed", className });
   } catch (err) {
@@ -67,11 +69,11 @@ export const getClasses = async (req, res) => {
   try {
     const schoolId = req.user.userId;
 
-    const school = await School.findById(schoolId).select("classes");
+    const school = await School.findByPk(schoolId, { attributes: ["classes"] });
     if (!school) return res.status(404).json({ message: "School not found" });
 
     // Sort alphabetically (case-insensitive)
-    const sortedClasses = school.classes.sort((a, b) =>
+    const sortedClasses = (school.classes || []).sort((a, b) =>
       a.toLowerCase().localeCompare(b.toLowerCase())
     );
 
