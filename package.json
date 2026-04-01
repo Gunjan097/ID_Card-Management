@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
     "dev:backend": "npm run dev --prefix backend",
-    "dev:frontend": "npm run dev --prefix frontend"
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:mobile": "npm run start --prefix mobile",
+    "dev:backend-mobile": "concurrently \"npm run dev --prefix backend\" \"npm run start --prefix mobile\""
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
