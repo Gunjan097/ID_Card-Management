@@ -18,12 +18,18 @@ const app = express();
 
 // security + perf
 app.use(helmet());
-app.use(
-  cors({
-    origin: process.env.CLIENT_ORIGIN || "*",
-    credentials: true,
-  })
-);
+
+const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+const corsConfig = {
+  origin: clientOrigin,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 200,
+};
+app.use(cors());
+// app.use(cors(corsConfig));
+// app.options("/api/*", cors(corsConfig)); // explicit preflight handling
 app.use(compression());
 app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ extended: true }));
@@ -35,6 +41,7 @@ const authLimiter = rateLimit({
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.method === "OPTIONS",
 });
 app.use("/api/auth", authLimiter);
 
