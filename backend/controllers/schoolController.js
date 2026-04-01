@@ -10,7 +10,7 @@ export const createSchool = async (req, res) => {
     const { schoolName, address, phoneNumber, email, password } = req.body;
 
     try {
-        const existingSchool = await School.findOne({ email });
+        const existingSchool = await School.findOne({ where: { email } });
         if (existingSchool) return res.status(400).json({ message: "School already exists" });
 
         const salt = await bcrypt.genSalt(10);
@@ -47,7 +47,7 @@ export const getAllSchools = async (req, res) => {
       return res.status(403).json({ message: "Access denied." });
     }
 
-    const schools = await School.find();
+    const schools = await School.findAll();
     res.status(200).json(schools);
   } catch (error) {
     res.status(500).json({ message: "Error fetching schools", error: error.message });
@@ -62,10 +62,10 @@ export const getAllSchools = async (req, res) => {
 // ===============================
 export const deleteSchool = async (req, res) => {
     try {
-        const school = await School.findById(req.params.id);
+        const school = await School.findByPk(req.params.id);
         if (!school) return res.status(404).json({ message: "School not found" });
 
-        await school.deleteOne();
+        await school.destroy();
         res.status(200).json({ message: "School deleted successfully" });
     } catch (error) {
         res.status(500).json({ message: "Error deleting school", error: error.message });
@@ -82,16 +82,20 @@ export const changeSchoolPassword = async (req, res) => {
   const schoolId = req.params.id;
 
   try {
-    const school = await School.findOne({ _id: schoolId, createdBy: req.user.userId });
+    const school = await School.findOne({
+      where: { id: schoolId, createdBy: req.user.userId },
+    });
     if (!school) return res.status(403).json({ message: "You don't have permission to update this school" });
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    await School.findByIdAndUpdate(schoolId, { password: hashedPassword });
+    await School.update(
+      { password: hashedPassword },
+      { where: { id: schoolId } }
+    );
 
     res.status(200).json({ message: "School password updated successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error updating password", error: error.message });
   }
 };
-
 

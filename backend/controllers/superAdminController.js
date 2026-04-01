@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import superadmin from "../models/SuperAdmin.js";
+import Admin from "../models/Admin.js";
 import School from "../models/School.js";
 
 
@@ -12,7 +12,7 @@ export const createAdmin = async (req, res) => {
   const { name, email, password, permissions } = req.body;
 
   try {
-    const existingAdmin = await Admin.findOne({ email });
+    const existingAdmin = await Admin.findOne({ where: { email } });
     if (existingAdmin) return res.status(400).json({ message: "Admin already exists" });
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -33,7 +33,7 @@ export const createAdmin = async (req, res) => {
 // Get All Admins
 export const getAllAdmins = async (req, res) => {
   try {
-    const admins = await Admin.find().select("-password");
+    const admins = await Admin.findAll({ attributes: { exclude: ["password"] } });
     res.status(200).json(admins);
   } catch (error) {
     res.status(500).json({ message: "Error fetching admins", error: error.message });
@@ -43,10 +43,10 @@ export const getAllAdmins = async (req, res) => {
 // Delete Admin
 export const deleteAdmin = async (req, res) => {
   try {
-    const admin = await Admin.findById(req.params.id);
+    const admin = await Admin.findByPk(req.params.id);
     if (!admin) return res.status(404).json({ message: "Admin not found" });
 
-    await admin.deleteOne();
+    await admin.destroy();
     res.status(200).json({ message: "Admin deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error deleting admin", error: error.message });
@@ -59,7 +59,10 @@ export const changeAdminPassword = async (req, res) => {
 
   try {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    await Admin.findByIdAndUpdate(req.params.id, { password: hashedPassword });
+    await Admin.update(
+      { password: hashedPassword },
+      { where: { id: req.params.id } }
+    );
 
     res.status(200).json({ message: "Admin password updated successfully" });
   } catch (error) {
@@ -75,7 +78,7 @@ export const changeAdminPassword = async (req, res) => {
 // Get All Schools
 export const superAdminGetAllSchools = async (req, res) => {
   try {
-    const schools = await School.find().populate("createdBy", "name email");
+    const schools = await School.findAll();
     res.status(200).json(schools);
   } catch (error) {
     res.status(500).json({ message: "Error fetching schools", error: error.message });
@@ -85,10 +88,10 @@ export const superAdminGetAllSchools = async (req, res) => {
 // Delete School
 export const superAdminDeleteSchool = async (req, res) => {
   try {
-    const school = await School.findById(req.params.id);
+    const school = await School.findByPk(req.params.id);
     if (!school) return res.status(404).json({ message: "School not found" });
 
-    await school.deleteOne();
+    await school.destroy();
     res.status(200).json({ message: "School deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error deleting school", error: error.message });
@@ -101,7 +104,10 @@ export const superAdminChangeSchoolPassword = async (req, res) => {
 
   try {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
-    await School.findByIdAndUpdate(req.params.id, { password: hashedPassword });
+    await School.update(
+      { password: hashedPassword },
+      { where: { id: req.params.id } }
+    );
 
     res.status(200).json({ message: "School password updated successfully" });
   } catch (error) {

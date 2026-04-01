@@ -1,22 +1,32 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const idCardTemplateSchema = new mongoose.Schema({
+const IdCardTemplate = sequelize.define(
+  "IdCardTemplate",
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
     templateName: {
-        type: String,
-        required: [true, "Template name is required"]
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-    templatePreview: {  // Image URL for preview
-        type: String,
-        required: [true, "Template preview image is required"]
+    templatePreview: {
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-    fieldsIncluded: [{  // Example: [ "Name", "Photo", "DOB" ]
-        type: String
-    }],
+    fieldsIncluded: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
+      defaultValue: [],
+    },
     createdBy: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Admin",
-        required: true
-    }
-}, { timestamps: true });
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
+  },
+  { tableName: "id_card_templates", timestamps: true }
+);
 
-export default mongoose.model("IdCardTemplate", idCardTemplateSchema);
+export default IdCardTemplate;
